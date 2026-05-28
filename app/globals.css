@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Theme tokens
+   Switch via `data-theme="signal" | "studio"` on <html>.
+   All colors as space-separated RGB triplets so Tailwind can apply alpha.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ease + motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 320ms;
+  --dur-cinematic: 600ms;
+}
+
+/* ── Signal (default) — chartreuse on near-black, broadcast-instrument ── */
+[data-theme="signal"],
+:root {
+  --color-bg: 6 8 10;
+  --color-surface-1: 14 17 20;
+  --color-surface-2: 22 26 31;
+  --color-border: 35 40 46;
+  --color-border-strong: 60 68 78;
+
+  --color-fg: 243 245 247;
+  --color-fg-muted: 138 146 155;
+  --color-fg-dim: 77 85 96;
+
+  --color-accent: 200 255 61;
+  --color-accent-dim: 92 115 33;
+  --color-accent-fg: 6 8 10;
+
+  --color-critical: 255 77 77;
+  --color-data: 91 206 223;
+
+  /* code highlighting (shiki) */
+  --shiki-foreground: rgb(243 245 247);
+  --shiki-background: transparent;
+  --shiki-token-keyword: rgb(200 255 61);
+  --shiki-token-string: rgb(255 181 71);
+  --shiki-token-function: rgb(91 206 223);
+  --shiki-token-comment: rgb(77 85 96);
+  --shiki-token-constant: rgb(243 245 247);
+  --shiki-token-punctuation: rgb(138 146 155);
+  --shiki-token-parameter: rgb(243 245 247);
+}
+
+/* ── Studio — amber on warm black, late-night control room ── */
+[data-theme="studio"] {
+  --color-bg: 11 10 9;
+  --color-surface-1: 21 19 15;
+  --color-surface-2: 30 27 22;
+  --color-border: 45 40 32;
+  --color-border-strong: 76 67 53;
+
+  --color-fg: 245 241 232;
+  --color-fg-muted: 161 152 134;
+  --color-fg-dim: 92 84 70;
+
+  --color-accent: 255 181 71;
+  --color-accent-dim: 122 90 44;
+  --color-accent-fg: 11 10 9;
+
+  --color-critical: 255 107 92;
+  --color-data: 91 206 223;
+
+  --shiki-foreground: rgb(245 241 232);
+  --shiki-background: transparent;
+  --shiki-token-keyword: rgb(255 181 71);
+  --shiki-token-string: rgb(255 107 92);
+  --shiki-token-function: rgb(91 206 223);
+  --shiki-token-comment: rgb(92 84 70);
+  --shiki-token-constant: rgb(245 241 232);
+  --shiki-token-punctuation: rgb(161 152 134);
+  --shiki-token-parameter: rgb(245 241 232);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Base
+   ───────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: rgb(var(--color-accent) / 0.85);
+    color: rgb(var(--color-accent-fg));
+  }
+
+  /* Always-on hairline grid available via .hairline-grid */
+  .hairline-grid {
+    background-image:
+      linear-gradient(to right, rgb(var(--color-border) / 0.35) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+  }
+
+  /* Subtle vertical rule used as decorative divider */
+  .rule-v {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--color-border)) 12%,
+      rgb(var(--color-border)) 88%,
+      transparent
+    );
+  }
+
+  /* Focus state — never remove, always visible */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Eyebrow label (mono, dim, tracked) */
+  .eyebrow {
+    @apply font-mono text-mono-xs tracking-eyebrow uppercase text-fg-dim;
+  }
+
+  /* Container */
+  .container-page {
+    @apply mx-auto w-full max-w-container px-6 md:px-10;
+  }
+
+  /* Hairline border-bottom for section dividers */
+  .section-divider {
+    border-top: 1px solid rgb(var(--color-border));
+  }
+
+  /* Code block surface */
+  .code-surface {
+    @apply bg-surface-1 border border-border rounded-md font-mono text-mono-s;
+  }
+
+  /* Subtle ambient gradient — used sparingly, behind hero only */
+  .ambient-glow {
+    background: radial-gradient(
+      circle at 30% 20%,
+      rgb(var(--color-accent) / 0.05) 0%,
+      transparent 40%
+    );
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     Shiki — wire theme-keyed CSS variables to active data-theme.
+     Shiki emits per-token inline `--vbl-signal` and `--vbl-studio`
+     CSS variables; we opt-in to the active theme via :root[data-theme].
+     ───────────────────────────────────────────────────────────── */
+
+  .shiki-wrap pre.shiki,
+  .shiki-wrap pre.shiki code {
+    background-color: transparent !important;
+  }
+
+  .shiki-wrap pre {
+    padding: 1.25rem;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  .shiki-wrap[data-compact] pre {
+    padding: 0.75rem 0.875rem;
+    line-height: 1.55;
+  }
+
+  .shiki-wrap code {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* Signal theme — chartreuse */
+  [data-theme="signal"] .shiki-wrap .shiki,
+  [data-theme="signal"] .shiki-wrap .shiki span {
+    color: var(--vbl-signal);
+    font-style: var(--vbl-signal-font-style);
+    font-weight: var(--vbl-signal-font-weight);
+    text-decoration: var(--vbl-signal-text-decoration);
+  }
+
+  /* Studio theme — amber */
+  [data-theme="studio"] .shiki-wrap .shiki,
+  [data-theme="studio"] .shiki-wrap .shiki span {
+    color: var(--vbl-studio);
+    font-style: var(--vbl-studio-font-style);
+    font-weight: var(--vbl-studio-font-weight);
+    text-decoration: var(--vbl-studio-text-decoration);
+  }
+}
